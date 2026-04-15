@@ -1,0 +1,39 @@
+services:
+  app:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: bumpa-laravel-app
+    restart: unless-stopped
+    volumes:
+      - ./backend/database:/var/www/database
+    networks:
+      - bumpa_network
+
+  webserver:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - ./backend:/var/www
+      - ./nginx/conf.d:/etc/nginx/conf.d
+    networks:
+      - bumpa_network
+    depends_on:
+      - app
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: bumpa-react-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    networks:
+      - bumpa_network
+
+networks:
+  bumpa_network:
+    driver: bridge
